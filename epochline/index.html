@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Epochline — Unix timestamp ⇄ date converter (offline, private)</title>
+  <meta name="description" content="Convert Unix timestamps to human dates and back, in seconds or milliseconds, with UTC, local and any IANA time zone, plus relative time. Computed entirely in your browser — nothing is uploaded." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+  <meta name="color-scheme" content="dark" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">⏱</span>
+        <div>
+          <h1>Epochline</h1>
+          <p class="tagline">Turn Unix timestamps into dates — and dates back into timestamps.</p>
+        </div>
+      </div>
+      <span class="offline" title="No network requests are made by this page">● nothing leaves this page</span>
+    </header>
+    <a class="back" href="../">← all Muse Tools</a>
+
+    <main>
+      <section class="panel" aria-labelledby="conv-h">
+        <h2 id="conv-h">Timestamp → date &amp; time</h2>
+        <p class="sub">Paste a Unix timestamp. Seconds or milliseconds are detected automatically (12+ digits means milliseconds).</p>
+        <div class="row">
+          <div class="grow">
+            <label class="fld" for="ts-input">Unix timestamp</label>
+            <input type="text" id="ts-input" spellcheck="false" autocomplete="off" inputmode="numeric"
+                   placeholder="1700000000  ·  1700000000000  ·  -86400" value="1700000000" />
+          </div>
+          <div class="unit">
+            <label class="fld" for="ts-unit">Unit</label>
+            <select id="ts-unit">
+              <option value="auto" selected>Auto-detect</option>
+              <option value="s">Seconds</option>
+              <option value="ms">Milliseconds</option>
+            </select>
+          </div>
+          <div class="unit">
+            <label class="fld" for="tz-select">Time zone</label>
+            <select id="tz-select"></select>
+          </div>
+        </div>
+        <div class="chips" id="ts-chips">
+          <span class="chip" data-ts="0">now-ish: 0</span>
+          <span class="chip" data-ts="1700000000">1 700 000 000</span>
+          <span class="chip" data-ts="1700000000000">ms example</span>
+          <span class="chip" data-ts="now">current time</span>
+        </div>
+        <div class="err" id="ts-err" role="alert"></div>
+        <div class="results" id="ts-results" hidden></div>
+      </section>
+
+      <section class="panel" aria-labelledby="rev-h">
+        <h2 id="rev-h">Date → timestamp</h2>
+        <p class="sub">Enter a date and time (read as <strong>UTC</strong> unless you add a <code>Z</code> or offset). Millisecond precision optional.</p>
+        <div class="row">
+          <div class="grow">
+            <label class="fld" for="dt-input">Date &amp; time (UTC)</label>
+            <input type="text" id="dt-input" spellcheck="false" autocomplete="off"
+                   placeholder="2026-12-26 10:00:00  ·  2026-12-26T10:00:00Z" value="2026-12-26 10:00:00" />
+          </div>
+          <div class="unit">
+            <button class="primary" id="dt-now" type="button">Use now</button>
+          </div>
+        </div>
+        <div class="err" id="dt-err" role="alert"></div>
+        <div class="results" id="dt-results" hidden></div>
+      </section>
+
+      <section class="panel" aria-labelledby="now-h">
+        <h2 id="now-h">Right now</h2>
+        <p class="sub">Live. Each card shows the current instant and its Unix timestamp.</p>
+        <div class="nowgrid" id="nowgrid"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Pure static files, no build step, zero network requests. Everything is computed locally with your browser's own clock and <code>Intl</code> time-zone data.</p>
+      <p><a href="../">Muse Tools</a> · part of <code>github.com/CHEN19840723/muse-tools</code></p>
+    </footer>
+  </div>
+  <div class="toast" id="toast">Copied</div>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
