@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Subline — subnet &amp; CIDR calculator (IPv4 + IPv6), offline</title>
+  <meta name="description" content="Subnet and CIDR calculator for IPv4 and IPv6: network, mask, host range, binary, and self-checked split / VLSM / summarise. Runs entirely in your browser — no upload, no network." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">⌗</span>
+        <div>
+          <h1>Subline</h1>
+          <p class="tagline">Subnet &amp; CIDR calculator for IPv4 and IPv6 — with self-checked split, VLSM and summarise.</p>
+        </div>
+      </div>
+      <span class="offline" title="No network requests are made by this page">● nothing leaves this page</span>
+    </header>
+
+    <main>
+      <nav class="tabs" role="tablist" aria-label="Tools">
+        <button type="button" role="tab" id="tab-calc" class="tab active" data-tab="calc" aria-selected="true">Calculate</button>
+        <button type="button" role="tab" id="tab-split" class="tab" data-tab="split" aria-selected="false">Split</button>
+        <button type="button" role="tab" id="tab-vlsm" class="tab" data-tab="vlsm" aria-selected="false">VLSM</button>
+        <button type="button" role="tab" id="tab-summarize" class="tab" data-tab="summarize" aria-selected="false">Summarise</button>
+        <button type="button" role="tab" id="tab-query" class="tab" data-tab="query" aria-selected="false">Query</button>
+        <button type="button" role="tab" id="tab-convert" class="tab" data-tab="convert" aria-selected="false">Convert</button>
+      </nav>
+
+      <!-- ============================= CALCULATE ============================= -->
+      <section class="panel view active" id="view-calc" role="tabpanel" aria-labelledby="tab-calc">
+        <div class="row input-row">
+          <label for="calc-input">Address or CIDR</label>
+          <input type="text" id="calc-input" spellcheck="false" autocomplete="off"
+                 placeholder="192.168.1.0/24  ·  2001:db8::/48" value="192.168.1.0/24" />
+          <span class="hint">IPv4 or IPv6 · bare address → /32 or /128</span>
+        </div>
+        <div class="chips" id="calc-chips"></div>
+        <div id="calc-status" class="status" aria-live="polite"></div>
+        <div id="calc-result" class="results" hidden></div>
+      </section>
+
+      <!-- =============================== SPLIT ============================== -->
+      <section class="panel view" id="view-split" role="tabpanel" aria-labelledby="tab-split">
+        <div class="row input-row">
+          <label for="split-input">Parent CIDR</label>
+          <input type="text" id="split-input" spellcheck="false" autocomplete="off"
+                 placeholder="192.168.0.0/16" value="192.168.0.0/16" />
+        </div>
+        <div class="row input-row">
+          <label for="split-count">Split into</label>
+          <select id="split-count">
+            <option>2</option><option selected>4</option><option>8</option>
+            <option>16</option><option>32</option><option>64</option>
+            <option>128</option><option>256</option><option>512</option>
+          </select>
+          <span class="hint">equal subnets (power of two)</span>
+          <button type="button" id="split-go" class="primary">Split</button>
+        </div>
+        <div id="split-status" class="status" aria-live="polite"></div>
+        <div id="split-result" class="results" hidden></div>
+      </section>
+
+      <!-- =============================== VLSM ============================== -->
+      <section class="panel view" id="view-vlsm" role="tabpanel" aria-labelledby="tab-vlsm">
+        <div class="row input-row">
+          <label for="vlsm-input">Parent CIDR</label>
+          <input type="text" id="vlsm-input" spellcheck="false" autocomplete="off"
+                 placeholder="192.168.0.0/24" value="192.168.0.0/24" />
+        </div>
+        <div class="row input-row">
+          <label for="vlsm-hosts">Hosts per subnet</label>
+          <textarea id="vlsm-hosts" rows="2" spellcheck="false"
+                    placeholder="One number per line, or comma-separated">100, 50, 20, 2</textarea>
+        </div>
+        <div class="row">
+          <button type="button" id="vlsm-go" class="primary">Allocate</button>
+          <span class="hint">largest-first first-fit; each subnet gets the smallest block that fits</span>
+        </div>
+        <div id="vlsm-status" class="status" aria-live="polite"></div>
+        <div id="vlsm-result" class="results" hidden></div>
+      </section>
+
+      <!-- ============================= SUMMARISE =========================== -->
+      <section class="panel view" id="view-summarize" role="tabpanel" aria-labelledby="tab-summarize">
+        <div class="row input-row">
+          <label for="sum-input">CIDR list</label>
+          <textarea id="sum-input" rows="4" spellcheck="false"
+                    placeholder="One CIDR per line or comma-separated">192.168.0.0/25
+192.168.0.128/25
+10.0.0.0/26
+10.0.0.64/26</textarea>
+        </div>
+        <div class="row">
+          <button type="button" id="sum-go" class="primary">Summarise</button>
+          <span class="hint">collapses overlapping &amp; adjacent blocks into the fewest prefixes</span>
+        </div>
+        <div id="sum-status" class="status" aria-live="polite"></div>
+        <div id="sum-result" class="results" hidden></div>
+      </section>
+
+      <!-- =============================== QUERY ============================= -->
+      <section class="panel view" id="view-query" role="tabpanel" aria-labelledby="tab-query">
+        <div class="row input-row">
+          <label for="q-outer">Block A (outer)</label>
+          <input type="text" id="q-outer" spellcheck="false" autocomplete="off" placeholder="10.0.0.0/8" value="10.0.0.0/8" />
+        </div>
+        <div class="row input-row">
+          <label for="q-inner">Block B (inner)</label>
+          <input type="text" id="q-inner" spellcheck="false" autocomplete="off" placeholder="10.1.2.0/24" value="10.1.2.0/24" />
+        </div>
+        <div id="q-status" class="status" aria-live="polite"></div>
+        <div id="q-result" class="results" hidden></div>
+      </section>
+
+      <!-- ============================== CONVERT ============================ -->
+      <section class="panel view" id="view-convert" role="tabpanel" aria-labelledby="tab-convert">
+        <div class="row input-row">
+          <label for="conv-kind">Convert</label>
+          <select id="conv-kind">
+            <option value="v4-dotted">IPv4 dotted → integer</option>
+            <option value="v4-int">IPv4 integer → dotted</option>
+            <option value="v6-addr">IPv6 address → integer / full</option>
+            <option value="v6-int">Integer → IPv6</option>
+          </select>
+        </div>
+        <div class="row input-row">
+          <label for="conv-input">Value</label>
+          <input type="text" id="conv-input" spellcheck="false" autocomplete="off" value="192.168.1.1" />
+        </div>
+        <div id="conv-status" class="status" aria-live="polite"></div>
+        <div id="conv-result" class="results" hidden></div>
+      </section>
+
+      <section class="notes">
+        <h2>Why Subline</h2>
+        <ul>
+          <li><strong>Self-checked, not just printed.</strong> Split and VLSM results are re-summed and compared to the parent before the tool says OK: children must tile the parent exactly; allocations must not overlap, must sit inside the parent, and leftover must equal parent minus used. If a check fails, you see it.</li>
+          <li><strong>IPv4 <em>and</em> IPv6.</strong> Full IPv6 parsing (compression, embedded IPv4 tails) with BigInt arithmetic — a /64's 2<sup>64</sup> addresses are exact, never a rounded float.</li>
+          <li><strong>Honest edge cases.</strong> /31 (RFC 3021) and /32 are handled, not treated like normal subnets; leading-zero octets are rejected as ambiguous; a host address typed as a network is normalised and flagged.</li>
+          <li><strong>Nothing leaves the page.</strong> Zero <code>fetch</code>, zero storage; the Content-Security-Policy sets <code>connect-src 'none'</code>.</li>
+        </ul>
+      </section>
+    </main>
+    <footer class="foot">Subline v1.0 · MIT · engine <code>core.js</code> · <span id="foot-note">100% client-side</span></footer>
+  </div>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

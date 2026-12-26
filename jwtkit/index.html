@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWTKit — decode &amp; verify JWTs offline</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2"/>
+      <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>
+      <circle cx="12" cy="15" r="1.4"/>
+      <path d="M12 16.3V18"/>
+    </svg>
+    <div>
+      <h1>JWTKit</h1>
+      <p class="tag">Decode and actually verify JSON Web Tokens — entirely in this page. No upload, no server, no telemetry.</p>
+    </div>
+  </div>
+  <div class="offline" title="No network calls are made. Nothing leaves this page.">
+    <span class="dot"></span> offline &middot; nothing leaves this page
+  </div>
+</header>
+
+<main>
+  <!-- ---------------------------------------------------------- token input -->
+  <section class="pane tokenpane">
+    <div class="pane-head">
+      <h2>Token</h2>
+      <div class="btns">
+        <span class="hint" id="token-meta"></span>
+        <button id="sample" type="button">Load signed example</button>
+        <button id="paste" type="button">Paste from clipboard</button>
+        <button id="clear" type="button">Clear</button>
+      </div>
+    </div>
+    <textarea id="token" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"
+      placeholder="Paste a JWT here — three dot-separated parts, e.g. eyJhbGciOi....eyJzdWIiOi....SflKxwRJ..."></textarea>
+  </section>
+
+  <section id="verdict" class="verdict" role="status" aria-live="polite"></section>
+
+  <!-- ---------------------------------------------------------- diagnostics -->
+  <section id="diag" class="diag" hidden></section>
+
+  <!-- --------------------------------------------------------- time summary -->
+  <section id="time-banner" class="timebanner" hidden></section>
+
+  <div class="grid" id="decoded" hidden>
+    <!-- header -->
+    <section class="pane">
+      <div class="pane-head">
+        <h2>Header</h2>
+        <button class="mini" id="copy-header" type="button" data-copy="header">Copy JSON</button>
+      </div>
+      <pre id="header-json" tabindex="0"></pre>
+    </section>
+    <!-- payload -->
+    <section class="pane">
+      <div class="pane-head">
+        <h2>Payload</h2>
+        <button class="mini" id="copy-payload" type="button" data-copy="payload">Copy JSON</button>
+      </div>
+      <pre id="payload-json" tabindex="0"></pre>
+    </section>
+  </div>
+
+  <!-- ------------------------------------------------------------- claims -->
+  <section class="pane" id="claims-pane" hidden>
+    <div class="pane-head">
+      <h2>Claims</h2>
+      <span class="hint">registered claims first &middot; time claims read relative to now</span>
+    </div>
+    <table id="claims" class="claims"><tbody></tbody></table>
+  </section>
+
+  <!-- ------------------------------------------------------------ signature -->
+  <section class="pane" id="sig-pane" hidden>
+    <div class="pane-head">
+      <h2>Signature</h2>
+      <span class="hint" id="sig-alg"></span>
+    </div>
+    <div class="sig-body">
+      <div class="sig-row">
+        <span class="k">Signature (base64url)</span>
+        <code id="sig-b64" class="mono wrap"></code>
+      </div>
+      <div class="sig-row">
+        <span class="k">Signing input</span>
+        <span class="hint">base64url(header) + "." + base64url(payload)</span>
+      </div>
+
+      <div class="verify">
+        <label class="keylabel" for="key">Key</label>
+        <textarea id="key" spellcheck="false" autocomplete="off" autocapitalize="off"
+          placeholder="HMAC secret (any text) — or — RSA/EC public key as PEM (-----BEGIN PUBLIC KEY-----) or a JWK (a JSON object)"></textarea>
+        <div class="verify-actions">
+          <button id="verify" class="primary" type="button">Verify signature</button>
+          <span class="hint">Verification runs with the browser's WebCrypto. Your key never leaves this page.</span>
+        </div>
+        <div id="verify-result" class="vresult" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- -------------------------------------------------------------- notes -->
+  <section class="notes">
+    <h3>What this does and does not do</h3>
+    <ul>
+      <li><strong>Real verification, not a claim.</strong> <em>Decoding</em> just base64url-decodes three parts. A token whose signature you never checked is <strong>untrusted</strong>. Click <em>Verify signature</em> with the correct key and only then trust the contents.</li>
+      <li><strong>HMAC, RSA and ECDSA.</strong> HS256/384/512 (shared secret), RS256/384/512 and PS256/384/512 (RSA public key), ES256/384/512 (EC public key). Keys may be a PEM SPKI block or a JWK JSON object.</li>
+      <li><strong><code>alg: none</code> is caught.</strong> An unsigned token can never verify. JWTKit flags it as critical instead of pretending the signature is fine — the classic algorithm-confusion attack.</li>
+      <li><strong>Time claims you can read.</strong> <code>exp</code>, <code>nbf</code> and <code>iat</code> are shown as absolute ISO times <em>and</em> as "expired 3 hours ago" / "valid for 12 minutes", with an at-a-glance validity banner.</li>
+      <li><strong>Offline and zero upload.</strong> Everything runs in this page: no network calls, no storage, no telemetry. Closing the tab discards the token and key.</li>
+      <li><strong>Honest about scope.</strong> This decodes and verifies <em>signed</em> JWTs (JWS). Encrypted tokens (JWE, five parts) are detected and declined rather than mis-decoded.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

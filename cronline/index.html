@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cronline — cron expression explainer &amp; next-run scheduler, offline</title>
+  <meta name="description" content="Explain any cron expression in plain English and see the next run times, computed in your browser. Standard 5-field cron, macros, named days/months. No upload, no network." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">◷</span>
+        <div>
+          <h1>Cronline</h1>
+          <p class="tagline">Explain any cron expression in plain English — and see exactly when it fires next.</p>
+        </div>
+      </div>
+      <span class="offline" title="No network requests are made by this page">● nothing leaves this page</span>
+    </header>
+
+    <main>
+      <section class="panel">
+        <div class="row input-row">
+          <label for="cron-input">Cron expression</label>
+          <input type="text" id="cron-input" spellcheck="false" autocomplete="off"
+                 placeholder="*/15 9-17 * * 1-5  ·  @daily  ·  0 0 1 * *  ·  30 0 0 * * *"
+                 value="*/15 9-17 * * 1-5" />
+        </div>
+        <div class="chips" id="cron-chips"></div>
+
+        <div class="row zone-row">
+          <label for="zone-select">Show times in</label>
+          <select id="zone-select">
+            <option value="0" selected>UTC</option>
+            <option value="480">UTC−08:00 (Pacific)</option>
+            <option value="-300">UTC−05:00 (Eastern)</option>
+            <option value="60">UTC+01:00 (Central EU)</option>
+            <option value="330">UTC+05:30 (India)</option>
+            <option value="540">UTC+09:00 (Japan)</option>
+            <option value="600">UTC+10:00 (Sydney)</option>
+          </select>
+          <span class="hint">fixed offset — no DST. The schedule is computed in the chosen wall clock.</span>
+        </div>
+
+        <div id="cron-status" class="status" aria-live="polite"></div>
+        <div id="cron-desc" class="desc-card" hidden></div>
+        <div id="cron-fields" class="fields" hidden></div>
+        <div id="cron-next" class="next-wrap" hidden></div>
+      </section>
+
+      <section class="notes">
+        <h2>How it works</h2>
+        <ul>
+          <li><strong>Standard 5-field cron</strong> — <code>minute hour day-of-month month day-of-week</code>. A 6-field form with <em>seconds first</em> is also accepted. Macros: <code>@yearly @monthly @weekly @daily @hourly</code>.</li>
+          <li><strong>Full syntax</strong>: <code>*</code>, <code>?</code>, <code>N</code>, <code>A-B</code> ranges, <code>*/S</code> and <code>A-B/S</code> steps, and comma lists. Month &amp; weekday names (<code>jan</code>…<code>dec</code>, <code>sun</code>…<code>sat</code>) work; weekday <code>7</code> means Sunday.</li>
+          <li><strong>Classic day rule</strong>: when <em>both</em> day-of-month and day-of-week are restricted, a day matches if <em>either</em> one does — that's what Vixie cron (and most schedulers) actually do. The plain-English line says so explicitly.</li>
+          <li><strong>Honest, not clever</strong>: Quartz/Jenkins extensions (<code>L</code>, <code>W</code>, <code>#</code>, <code>H</code>) and 7-field year crons are <em>rejected with a reason</em>, never silently mis-read. The next-run list is cross-checked against an independent brute-force oracle in the test suite.</li>
+          <li><strong>Nothing leaves the page.</strong> Zero <code>fetch</code>, zero storage; the Content-Security-Policy sets <code>connect-src 'none'</code>.</li>
+        </ul>
+      </section>
+    </main>
+    <footer class="foot">Cronline v1.0 · MIT · engine <code>core.js</code> · <span id="foot-note">100% client-side</span></footer>
+  </div>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
