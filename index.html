@@ -26,6 +26,14 @@
     border-radius:999px; padding:3px 10px; }
   footer { margin-top:56px; color:var(--mut); font-size:13px; line-height:1.6; border-top:1px solid var(--bd); padding-top:22px; }
   code { background:#0e1730; padding:2px 6px; border-radius:6px; font-size:12.5px; color:#bcd0ee; }
+  .faq{max-width:900px;margin:8px auto 0;}
+  .faq h2{font-size:20px;margin:40px 0 6px;}
+  .faq details{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 18px;margin-top:12px;}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15.5px;list-style:none;}
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary::before{content:"＋";color:var(--acc);margin-right:8px;}
+  .faq details[open] summary::before{content:"−";}
+  .faq p{color:var(--mut);font-size:14.5px;line-height:1.6;margin:10px 0 0;}
 </style>
 <link rel="canonical" href="https://chen19840723.github.io/muse-tools/" />
 <meta property="og:type" content="website" />
@@ -73,10 +81,41 @@
       <span class="tag">unix · time</span>
     </a>
   </main>
+  <section class="faq" aria-label="Frequently asked questions">
+    <h2>Frequently asked questions</h2>
+    <details>
+      <summary>Are these tools really free and private?</summary>
+      <p>Yes. Every tool is free, open source (MIT) and runs 100% in your browser. There is no sign-up, no server and no upload — the content you paste never leaves your device.</p>
+    </details>
+    <details>
+      <summary>Do they work offline?</summary>
+      <p>Yes. Once a page has loaded it needs no network. Each tool's Content-Security-Policy sets <code>connect-src 'none'</code>, so it cannot send your data anywhere even if it wanted to.</p>
+    </details>
+    <details>
+      <summary>What can I do with Cronline, Subline, JWTKit and Epochline?</summary>
+      <p><strong>Cronline</strong> explains any cron expression in plain English and shows the next run times. <strong>Subline</strong> is a subnet / CIDR calculator for IPv4 and IPv6. <strong>JWTKit</strong> decodes and verifies JSON Web Tokens. <strong>Epochline</strong> converts Unix timestamps to dates and back across any time zone.</p>
+    </details>
+    <details>
+      <summary>Is there a command-line version?</summary>
+      <p>Not needed — every tool is a few static files. You can clone the repo and open the pages locally; the engines are plain JavaScript with no build step.</p>
+    </details>
+  </section>
   <footer>
     <p>All tools are pure static files. Prefer the command line? Everything here is open and offline-friendly.</p>
     <p>Served via GitHub Pages · <code>github.com/CHEN19840723/muse-tools</code></p>
   </footer>
 </div>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Are these tools really free and private?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every tool is free, open source (MIT) and runs 100% in your browser. There is no sign-up, no server and no upload — the content you paste never leaves your device."}},
+    {"@type": "Question", "name": "Do they work offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Once a page has loaded it needs no network. Each tool's Content-Security-Policy sets connect-src 'none', so it cannot send your data anywhere."}},
+    {"@type": "Question", "name": "What can I do with Cronline, Subline, JWTKit and Epochline?", "acceptedAnswer": {"@type": "Answer", "text": "Cronline explains any cron expression in plain English and shows next run times. Subline is a subnet/CIDR calculator for IPv4 and IPv6. JWTKit decodes and verifies JSON Web Tokens. Epochline converts Unix timestamps to dates and back across any time zone."}},
+    {"@type": "Question", "name": "Is there a command-line version?", "acceptedAnswer": {"@type": "Answer", "text": "Not needed — every tool is a few static files. You can clone the repo and open the pages locally; the engines are plain JavaScript with no build step."}}
+  ]
+}
+</script>
 </body>
 </html>
